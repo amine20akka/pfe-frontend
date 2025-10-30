@@ -7,15 +7,18 @@ import { GCP } from '../models/gcp.model';
 import { TransformationType } from '../enums/transformation-type';
 import { ResidualsRequest, ResidualsResponse } from '../dto/resiudal-dtos';
 import { LoadGcpsRequest } from '../dto/load-gcps-request';
+import { AppConfigService } from './app-config.service';
 
 @Injectable({
   providedIn: 'root'
 })
 export class GcpApiService {
 
-  private apiUrl = 'http://localhost:8081/georef/gcp';
+  private apiUrl: string;
 
-  constructor(private http: HttpClient) { }
+  constructor(private http: HttpClient, private config: AppConfigService) {
+    this.apiUrl = this.config.get('georefApiUrl') + '/gcp';
+  }
 
   addGcp(newGcp: AddGcpRequest): Observable<GcpDto> {
     return this.http.post<GcpDto>(`${this.apiUrl}/`, newGcp);

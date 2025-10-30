@@ -4,15 +4,18 @@ import { filter, map, Observable } from 'rxjs';
 import { UploadResponse } from '../dto/upload-response';
 import { GeorefSettings } from '../interfaces/georef-settings';
 import { GeorefImageDto } from '../dto/georef-image-dto';
+import { AppConfigService } from './app-config.service';
 
 @Injectable({
   providedIn: 'root'
 })
 export class ImageApiService {
 
-  private apiUrl = 'http://localhost:8081/georef/image';
-
-  constructor(private http: HttpClient) { }
+  private apiUrl: string;
+  
+    constructor(private http: HttpClient, private config: AppConfigService) {
+      this.apiUrl = this.config.get('georefApiUrl') + '/image';
+    }
 
   uploadImage(file: File): Observable<UploadResponse> {
     const formData = new FormData();

@@ -4,15 +4,18 @@ import { Observable } from 'rxjs';
 import { LayerSchema } from '../interfaces/layer-schema';
 import { FeatureUpdateRequest } from '../dto/feature-update-request';
 import { FeatureUpdateResult } from '../dto/feature-update-result';
+import { AppConfigService } from './app-config.service';
 
 @Injectable({
   providedIn: 'root'
 })
 export class DrawApiService {
 
-  private apiUrl = 'http://localhost:8082/drawing/layers';
+  private apiUrl: string;
 
-  constructor(private http: HttpClient) { }
+  constructor(private http: HttpClient, private config: AppConfigService) {
+    this.apiUrl = this.config.get('drawingApiUrl') + '/layers';
+  }
 
   getLayerSchema(layerId: string): Observable<LayerSchema> {
     return this.http.get<LayerSchema>(`${this.apiUrl}/${layerId}/schema`);

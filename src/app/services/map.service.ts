@@ -30,8 +30,9 @@ import Feature from 'ol/Feature';
 import Overlay from 'ol/Overlay';
 import Point from 'ol/geom/Point';
 import { LAYER_CONFIG } from '../mock-layers/style-config';
-import { GEOSERVER_CONFIG } from '../mock-layers/geoserver-wfs-config';
+import { getGeoserverConfig } from '../mock-layers/geoserver-wfs-config';
 import { labelize } from '../mock-layers/utils';
+import { AppConfigService } from './app-config.service';
 import { Extent } from 'ol/extent';
 import { EventsKey } from 'ol/events';
 import { unByKey } from 'ol/Observable';
@@ -65,6 +66,7 @@ export class MapService {
     private imageFileService: ImageFileService,
     private georefApiService: GeorefApiService,
     private notifService: NotificationService,
+    private appConfig: AppConfigService,
   ) {
     this.isMapSelection$
       .pipe(
@@ -338,13 +340,14 @@ export class MapService {
   }
 
   private buildWfsUrl(typename: string, extent: number[]): string {
+    const cfg = getGeoserverConfig(this.appConfig);
     const params = new URLSearchParams({
-      ...GEOSERVER_CONFIG.params,
+      ...cfg.params,
       typename,
       bbox: `${extent.join(',')},EPSG:3857`
     });
 
-    return `${GEOSERVER_CONFIG.baseUrl}?${params.toString()}`;
+    return `${cfg.baseUrl}?${params.toString()}`;
   }
 
   private enrichFeature(feature: Feature, config: any): void {

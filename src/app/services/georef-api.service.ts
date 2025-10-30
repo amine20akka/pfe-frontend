@@ -5,17 +5,18 @@ import { HttpClient } from '@angular/common/http';
 import { GeorefResponse } from '../dto/georef-response';
 import { GeorefLayer } from '../models/georef-layer.model';
 import { RegeorefResponse } from '../dto/regeoref-response';
+import { AppConfigService } from './app-config.service';
 
 @Injectable({
   providedIn: 'root'
 })
 export class GeorefApiService {
 
-  private apiUrl = 'http://localhost:8081/georef/layer';
-
-    constructor(
-      private http: HttpClient
-    ) {}
+  private apiUrl: string;
+  
+    constructor(private http: HttpClient, private config: AppConfigService) {
+      this.apiUrl = this.config.get('georefApiUrl') + '/layer';
+    }
 
   georeferenceImage(georefRequest: GeorefRequest, imageId: string): Observable<GeorefResponse> {
     return this.http.post<GeorefResponse>(`${this.apiUrl}/${imageId}`, georefRequest);
